@@ -10,25 +10,15 @@ import kotlin.time.measureTime
 
 
 data class Vec2(val x: Int, val y: Int) {
-    operator fun plus(other: Vec2): Vec2 {
-        return Vec2(x + other.x, y + other.y)
-    }
+    operator fun plus(other: Vec2) = Vec2(x + other.x, y + other.y)
 
-    operator fun minus(other: Vec2): Vec2 {
-        return Vec2(x - other.x, y - other.y)
-    }
+    operator fun minus(other: Vec2) = Vec2(x - other.x, y - other.y)
 
-    fun dot(other: Vec2): Int {
-        return this.x * other.x + this.y * other.y
-    }
+    fun dot(other: Vec2) = x * other.x + y * other.y
 
-    fun length(): Double {
-        return sqrt((this.x * this.x + this.y * this.y).toDouble())
-    }
+    fun length() = sqrt((x * x + y * y).toDouble())
 
-    override fun toString(): String {
-        return "[$x,$y]"
-    }
+    override fun toString() = "[$x,$y]"
 }
 
 val input = File("input/day03.txt").readLines()
@@ -40,7 +30,7 @@ val map = buildMap {
     }
 }
 
-val trees = map.filter { it.value }.map { it.key }
+val trees = map.filterValues { it }.keys
 
 
 suspend fun main() {
@@ -50,28 +40,23 @@ suspend fun main() {
 }
 
 fun part1() {
-    var sum = 0
-    for (origin in trees) {
-        for (potentialSize in 1..input.first().length) {
+    val sum = trees.sumOf { origin ->
+        (1..input.first().length).count { potentialSize ->
             val corners = listOf(
                 origin,
                 origin + Vec2(potentialSize, 0),
                 origin + Vec2(0, potentialSize),
                 origin + Vec2(potentialSize, potentialSize)
             )
-            if (corners.all { map[it] ?: false }) {
-                // it's a square!
-                sum++
-            }
+
+            corners.all { map[it] == true }
         }
     }
     println(sum)
 }
 
 data class CornerSquare(val corners: Set<Vec2>) {
-    override fun toString(): String {
-        return "SQ($corners)"
-    }
+    override fun toString() = "SQ($corners)"
 }
 
 fun part2() {
@@ -90,7 +75,7 @@ fun part2() {
                         // right angle. jackpot
                         val three = one + originToTwo
                         if (three in trees) {
-                            squares.add(CornerSquare(setOf(origin, one, two, three)))
+                            squares += CornerSquare(setOf(origin, one, two, three))
                         }
                     }
                 }
@@ -119,7 +104,7 @@ suspend fun part2cr() {
                                 // right angle. jackpot
                                 val three = one + originToTwo
                                 if (three in trees) {
-                                    squares.add(CornerSquare(setOf(origin, one, two, three)))
+                                    squares += CornerSquare(setOf(origin, one, two, three))
                                 }
                             }
                         }
